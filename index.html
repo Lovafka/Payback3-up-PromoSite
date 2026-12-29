@@ -1,0 +1,1600 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#07080b" />
+  <title>Payback 3 UP — Play Payback 3 on PC</title>
+  <meta name="description" content="Motion-design promo website for launching Payback 3 on Windows using Payback 3 UP v0.8.4 launcher." />
+  <style>
+    :root {
+      --bg: #07080b;
+      --bg-alt: #0e1017;
+      --card: #151823;
+      --card-hover: #1b2030;
+      --border: #252b3d;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #f97316;
+      --accent-2: #fbbf24;
+      --accent-glow: rgba(249, 115, 22, 0.35);
+      --radius: 14px;
+      --max-w: 1160px;
+      --ease: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      overflow-x: clip;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Arial, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      overflow-x: hidden;
+    }
+
+    body.splash-open {
+      overflow: hidden;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.87em;
+      color: #fde68a;
+      background: rgba(249, 115, 22, 0.14);
+      border: 1px solid rgba(249, 115, 22, 0.28);
+      padding: 1px 6px;
+      border-radius: 6px;
+    }
+
+    .container {
+      width: 100%;
+      max-width: var(--max-w);
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+
+    /* Scroll progress bar */
+    #scrollProgress {
+      position: fixed;
+      top: 0;
+      left: 0;
+      height: 3px;
+      width: 0%;
+      z-index: 300;
+      background: linear-gradient(90deg, var(--accent), var(--accent-2));
+      box-shadow: 0 0 12px rgba(249, 115, 22, 0.7);
+      transition: width 0.08s linear;
+    }
+
+    /* High-contrast P3 badge */
+    .brand-badge {
+      width: 42px;
+      height: 42px;
+      border-radius: 11px;
+      background: linear-gradient(135deg, #ea580c 0%, #f97316 48%, #fbbf24 100%);
+      border: 2px solid rgba(255, 255, 255, 0.85);
+      display: grid;
+      place-items: center;
+      color: #ffffff;
+      font-weight: 900;
+      font-size: 1.2rem;
+      letter-spacing: -0.04em;
+      line-height: 1;
+      text-shadow: 0 2px 6px rgba(0, 0, 0, 0.65), 0 0 2px rgba(0, 0, 0, 0.9);
+      box-shadow: 0 0 22px rgba(249, 115, 22, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.45);
+      flex-shrink: 0;
+    }
+
+    .brand-badge.large {
+      width: 92px;
+      height: 92px;
+      border-radius: 22px;
+      font-size: 2.55rem;
+      border-width: 3px;
+      box-shadow: 0 0 46px rgba(249, 115, 22, 0.65), 0 16px 40px rgba(0, 0, 0, 0.65), inset 0 2px 0 rgba(255, 255, 255, 0.55);
+      animation: logoFloat 3.6s ease-in-out infinite;
+    }
+
+    @keyframes logoFloat {
+      0%, 100% { transform: translateY(0) scale(1); }
+      50% { transform: translateY(-8px) scale(1.03); }
+    }
+
+    /* Full-screen language splash */
+    #langSplash {
+      position: fixed;
+      inset: 0;
+      z-index: 999;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: calc(20px + env(safe-area-inset-top)) calc(16px + env(safe-area-inset-right)) calc(20px + env(safe-area-inset-bottom)) calc(16px + env(safe-area-inset-left));
+      overflow-y: auto;
+      background:
+        radial-gradient(circle at 20% 25%, rgba(249, 115, 22, 0.25), transparent 40%),
+        radial-gradient(circle at 80% 75%, rgba(251, 191, 36, 0.16), transparent 42%),
+        #07080b;
+      transition: transform 0.75s var(--ease), opacity 0.65s var(--ease), visibility 0.75s;
+    }
+
+    #langSplash::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+      background-size: 48px 48px;
+      pointer-events: none;
+    }
+
+    #langSplash.hidden {
+      transform: translateY(-100%);
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .splash-inner {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      max-width: 520px;
+      text-align: center;
+      background: rgba(21, 24, 35, 0.78);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 24px;
+      padding: 44px 32px;
+      backdrop-filter: blur(18px);
+      box-shadow: 0 30px 90px rgba(0, 0, 0, 0.75);
+      animation: splashIn 0.8s var(--ease) both;
+    }
+
+    @keyframes splashIn {
+      from { opacity: 0; transform: translateY(28px) scale(0.95); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .splash-logo-wrap {
+      display: flex;
+      justify-content: center;
+      margin-bottom: 22px;
+    }
+
+    .splash-title {
+      font-size: 1.9rem;
+      font-weight: 900;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      margin-bottom: 6px;
+    }
+
+    .splash-title span {
+      color: var(--accent);
+    }
+
+    .splash-sub {
+      color: var(--muted);
+      font-size: 0.96rem;
+      margin-bottom: 30px;
+    }
+
+    .splash-buttons {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+
+    .lang-choice-btn {
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      min-height: 56px;
+      padding: 16px 14px;
+      border-radius: 14px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-weight: 800;
+      font-size: 1.05rem;
+      cursor: pointer;
+      transition: transform 0.22s var(--ease), border-color 0.22s ease, box-shadow 0.22s ease, background 0.22s ease;
+    }
+
+    .lang-choice-btn small {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--muted);
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+
+    .lang-choice-btn:hover {
+      transform: translateY(-4px);
+      border-color: var(--accent);
+      background: linear-gradient(135deg, rgba(249, 115, 22, 0.22), rgba(251, 191, 36, 0.12));
+      box-shadow: 0 12px 30px rgba(249, 115, 22, 0.28);
+    }
+
+    /* Sticky Header */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      padding-top: env(safe-area-inset-top);
+      background: rgba(7, 8, 11, 0.86);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+    }
+
+    .nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 74px;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-weight: 900;
+      font-size: 1.2rem;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      white-space: nowrap;
+      min-width: 0;
+    }
+
+    .brand-text span {
+      color: var(--accent);
+    }
+
+    .nav-right {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 22px;
+      font-size: 0.94rem;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    .nav-links a {
+      transition: color 0.2s ease;
+    }
+
+    .nav-links a:hover {
+      color: var(--accent-2);
+    }
+
+    /* Header language switcher */
+    .lang-switcher {
+      display: inline-flex;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 3px;
+      gap: 2px;
+    }
+
+    .lang-switcher button {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-weight: 800;
+      font-size: 0.78rem;
+      padding: 6px 10px;
+      border-radius: 7px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .lang-switcher button.active {
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #0b0c10;
+      box-shadow: 0 2px 10px rgba(249, 115, 22, 0.4);
+    }
+
+    .mobile-toggle {
+      display: none;
+      align-items: center;
+      justify-content: center;
+      width: 40px;
+      height: 40px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 0;
+      border-radius: 10px;
+      cursor: pointer;
+      font-size: 1.15rem;
+      line-height: 1;
+      flex-shrink: 0;
+    }
+
+    /* Shimmer buttons */
+    .btn {
+      position: relative;
+      overflow: hidden;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      padding: 13px 22px;
+      border-radius: 11px;
+      font-weight: 800;
+      font-size: 0.95rem;
+      cursor: pointer;
+      transition: transform 0.2s var(--ease), box-shadow 0.25s ease, border-color 0.25s ease, background 0.25s ease;
+      border: 1px solid transparent;
+      text-align: center;
+    }
+
+    .btn::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: -120%;
+      width: 60%;
+      height: 100%;
+      background: linear-gradient(120deg, transparent, rgba(255, 255, 255, 0.35), transparent);
+      transform: skewX(-20deg);
+      transition: left 0.55s var(--ease);
+    }
+
+    .btn:hover::after {
+      left: 140%;
+    }
+
+    .btn:hover {
+      transform: translateY(-2px);
+    }
+
+    .btn:active {
+      transform: translateY(0);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #ea580c, #f97316, #fbbf24);
+      color: #ffffff;
+      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.45);
+      box-shadow: 0 8px 28px var(--accent-glow);
+    }
+
+    .btn-primary:hover {
+      box-shadow: 0 12px 34px rgba(249, 115, 22, 0.52);
+    }
+
+    .btn-secondary {
+      background: var(--card);
+      border-color: var(--border);
+      color: var(--text);
+    }
+
+    .btn-secondary:hover {
+      background: var(--card-hover);
+      border-color: var(--accent);
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.35);
+    }
+
+    .btn-outline {
+      background: transparent;
+      border-color: var(--border);
+      color: var(--muted);
+    }
+
+    .btn-outline:hover {
+      color: var(--text);
+      border-color: var(--accent-2);
+    }
+
+    /* Animated Hero */
+    .hero {
+      position: relative;
+      padding: 90px 0 78px;
+      overflow: hidden;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .hero-bg {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .hero-grid-lines {
+      position: absolute;
+      inset: -40px;
+      background-image:
+        linear-gradient(rgba(249, 115, 22, 0.08) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(249, 115, 22, 0.08) 1px, transparent 1px);
+      background-size: 56px 56px;
+      transform: perspective(600px) rotateX(18deg);
+      animation: gridDrift 16s linear infinite;
+      mask-image: radial-gradient(circle at 50% 45%, #000 30%, transparent 80%);
+    }
+
+    @keyframes gridDrift {
+      from { background-position: 0 0; }
+      to { background-position: 0 56px; }
+    }
+
+    .orb {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(72px);
+      opacity: 0.45;
+      animation: orbMove 10s ease-in-out infinite alternate;
+    }
+
+    .orb-1 {
+      width: 340px;
+      height: 340px;
+      background: #f97316;
+      top: -60px;
+      right: 8%;
+    }
+
+    .orb-2 {
+      width: 280px;
+      height: 280px;
+      background: #fbbf24;
+      bottom: -80px;
+      left: 6%;
+      opacity: 0.25;
+      animation-delay: -4s;
+    }
+
+    @keyframes orbMove {
+      0% { transform: translate(0, 0) scale(1); }
+      100% { transform: translate(28px, -24px) scale(1.12); }
+    }
+
+    .scanline {
+      position: absolute;
+      left: 0;
+      right: 0;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, rgba(251, 191, 36, 0.65), transparent);
+      animation: scanMove 6s linear infinite;
+      opacity: 0.45;
+    }
+
+    @keyframes scanMove {
+      0% { top: -4%; }
+      100% { top: 104%; }
+    }
+
+    .hero-grid {
+      position: relative;
+      z-index: 2;
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 44px;
+      align-items: center;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 13px;
+      border-radius: 999px;
+      background: rgba(249, 115, 22, 0.14);
+      border: 1px solid rgba(251, 191, 36, 0.4);
+      color: #fde68a;
+      font-size: 0.8rem;
+      font-weight: 700;
+      margin-bottom: 18px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    .pulse-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--accent-2);
+      box-shadow: 0 0 10px var(--accent-2);
+      animation: pulseDot 1.6s ease-in-out infinite;
+    }
+
+    @keyframes pulseDot {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.45); opacity: 0.55; }
+    }
+
+    .hero h1 {
+      font-size: clamp(1.85rem, 8vw, 3.85rem);
+      line-height: 1.06;
+      font-weight: 900;
+      letter-spacing: -0.025em;
+      margin-bottom: 18px;
+      text-transform: uppercase;
+    }
+
+    .hero h1 .highlight {
+      background: linear-gradient(90deg, #f97316, #fbbf24);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .hero p {
+      font-size: 1.06rem;
+      color: var(--muted);
+      margin-bottom: 28px;
+      max-width: 580px;
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 22px;
+    }
+
+    .hero-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 18px;
+      font-size: 0.86rem;
+      color: #cbd5e1;
+    }
+
+    .hero-card {
+      background: rgba(21, 24, 35, 0.82);
+      backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 18px;
+      padding: 26px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+      transition: transform 0.35s var(--ease), border-color 0.3s ease;
+    }
+
+    .hero-card:hover {
+      transform: translateY(-5px);
+      border-color: rgba(249, 115, 22, 0.55);
+    }
+
+    .hero-card-title {
+      font-size: 0.94rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--accent-2);
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .mini-step {
+      display: flex;
+      gap: 14px;
+      padding: 13px 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .mini-step:last-child {
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+
+    .step-num {
+      flex-shrink: 0;
+      width: 30px;
+      height: 30px;
+      border-radius: 9px;
+      background: linear-gradient(135deg, rgba(249, 115, 22, 0.28), rgba(251, 191, 36, 0.22));
+      color: #ffffff;
+      font-weight: 900;
+      font-size: 0.9rem;
+      display: grid;
+      place-items: center;
+      border: 1px solid rgba(251, 191, 36, 0.45);
+    }
+
+    .mini-step h4 {
+      font-size: 0.96rem;
+      margin-bottom: 3px;
+    }
+
+    .mini-step p {
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin: 0;
+    }
+
+    /* Marquee */
+    .marquee {
+      overflow: hidden;
+      background: linear-gradient(90deg, #ea580c, #f97316, #fbbf24, #f97316, #ea580c);
+      color: #07080b;
+      padding: 13px 0;
+      font-weight: 900;
+      font-size: 0.88rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      white-space: nowrap;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.15);
+    }
+
+    .marquee-track {
+      display: inline-flex;
+      gap: 36px;
+      animation: marqueeScroll 22s linear infinite;
+    }
+
+    @keyframes marqueeScroll {
+      from { transform: translateX(0); }
+      to { transform: translateX(-50%); }
+    }
+
+    /* Sections & Reveal */
+    section {
+      padding: 78px 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    section.alt {
+      background: var(--bg-alt);
+    }
+
+    .section-header {
+      text-align: center;
+      max-width: 700px;
+      margin: 0 auto 48px;
+    }
+
+    .section-header h2 {
+      font-size: clamp(1.75rem, 3.4vw, 2.5rem);
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: 0.02em;
+      margin-bottom: 10px;
+    }
+
+    .section-header p {
+      color: var(--muted);
+      font-size: 1rem;
+    }
+
+    .reveal {
+      opacity: 0;
+      transform: translateY(28px);
+      transition: opacity 0.7s var(--ease), transform 0.7s var(--ease);
+    }
+
+    .reveal.scale-in {
+      transform: translateY(20px) scale(0.95);
+    }
+
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+
+    .delay-1 { transition-delay: 0.08s; }
+    .delay-2 { transition-delay: 0.16s; }
+    .delay-3 { transition-delay: 0.24s; }
+
+    /* Cards */
+    .steps-grid,
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
+    }
+
+    .step-card,
+    .feature-card,
+    .req-box {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 26px;
+      transition: border-color 0.25s ease, transform 0.25s var(--ease), box-shadow 0.25s ease;
+    }
+
+    .step-card {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .step-card:hover,
+    .feature-card:hover,
+    .req-box:hover {
+      border-color: var(--accent);
+      transform: translateY(-5px);
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.42), 0 0 0 1px rgba(249, 115, 22, 0.2);
+    }
+
+    .step-label {
+      font-size: 0.78rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--accent-2);
+    }
+
+    .step-card h3 {
+      font-size: 1.2rem;
+      font-weight: 800;
+    }
+
+    .step-card p {
+      font-size: 0.93rem;
+      color: var(--muted);
+      flex: 1;
+    }
+
+    .step-card .btn {
+      width: 100%;
+      margin-top: 6px;
+    }
+
+    .feature-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 11px;
+      background: rgba(249, 115, 22, 0.16);
+      border: 1px solid rgba(251, 191, 36, 0.35);
+      display: grid;
+      place-items: center;
+      margin-bottom: 14px;
+      font-size: 1.3rem;
+    }
+
+    .feature-card h3 {
+      font-size: 1.08rem;
+      margin-bottom: 6px;
+    }
+
+    .feature-card p {
+      font-size: 0.92rem;
+      color: var(--muted);
+    }
+
+    /* Requirements */
+    .req-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px;
+    }
+
+    .req-box h3 {
+      font-size: 1.08rem;
+      margin-bottom: 16px;
+      color: var(--accent-2);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .req-list {
+      list-style: none;
+      display: grid;
+      gap: 11px;
+      font-size: 0.94rem;
+      color: var(--muted);
+    }
+
+    .req-list li {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      border-bottom: 1px dashed var(--border);
+      padding-bottom: 9px;
+    }
+
+    .req-list li:last-child {
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+
+    .req-list strong {
+      color: var(--text);
+      font-weight: 700;
+      text-align: right;
+    }
+
+    /* FAQ */
+    .faq-list {
+      max-width: 820px;
+      margin: 0 auto;
+      display: grid;
+      gap: 12px;
+    }
+
+    details {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 22px;
+      transition: border-color 0.25s ease, background 0.25s ease;
+    }
+
+    details[open] {
+      border-color: var(--accent);
+      background: var(--card-hover);
+    }
+
+    summary {
+      cursor: pointer;
+      font-weight: 800;
+      font-size: 0.98rem;
+      list-style: none;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    summary::-webkit-details-marker {
+      display: none;
+    }
+
+    summary::after {
+      content: "+";
+      color: var(--accent-2);
+      font-size: 1.35rem;
+      font-weight: 900;
+      line-height: 1;
+      transition: transform 0.25s var(--ease);
+    }
+
+    details[open] summary::after {
+      transform: rotate(45deg);
+    }
+
+    details p {
+      margin-top: 10px;
+      color: var(--muted);
+      font-size: 0.93rem;
+    }
+
+    /* Footer */
+    footer {
+      padding: 40px 0 calc(40px + env(safe-area-inset-bottom));
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.9rem;
+      background: var(--bg);
+    }
+
+    footer a {
+      color: var(--accent-2);
+      font-weight: 700;
+    }
+
+    footer a:hover {
+      text-decoration: underline;
+    }
+
+    /* Tablet & Mobile Responsive Rules */
+    @media (max-width: 900px) {
+      .hero-grid,
+      .steps-grid,
+      .features-grid,
+      .req-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .hero {
+        padding: 60px 0 52px;
+      }
+    }
+
+    @media (max-width: 720px) {
+      .nav {
+        height: 64px;
+      }
+
+      .brand-badge {
+        width: 36px;
+        height: 36px;
+        font-size: 1.02rem;
+        border-radius: 9px;
+      }
+
+      .brand {
+        font-size: 1rem;
+        gap: 9px;
+      }
+
+      .nav-right {
+        gap: 8px;
+      }
+
+      .lang-switcher button {
+        padding: 5px 8px;
+        font-size: 0.74rem;
+      }
+
+      .mobile-toggle {
+        display: inline-flex;
+      }
+
+      .nav-links {
+        display: flex;
+        position: absolute;
+        top: 100%;
+        left: 0;
+        right: 0;
+        background: rgba(14, 16, 23, 0.98);
+        backdrop-filter: blur(16px);
+        border-bottom: 1px solid var(--border);
+        flex-direction: column;
+        align-items: stretch;
+        padding: 12px 16px calc(16px + env(safe-area-inset-bottom));
+        gap: 4px;
+        opacity: 0;
+        transform: translateY(-10px);
+        pointer-events: none;
+        visibility: hidden;
+        transition: opacity 0.25s var(--ease), transform 0.25s var(--ease), visibility 0.25s;
+        box-shadow: 0 20px 40px rgba(0, 0, 0, 0.55);
+      }
+
+      .nav-links.open {
+        opacity: 1;
+        transform: translateY(0);
+        pointer-events: auto;
+        visibility: visible;
+      }
+
+      .nav-links a {
+        padding: 12px 16px;
+        border-radius: 10px;
+        font-size: 1rem;
+      }
+
+      .nav-links a:hover,
+      .nav-links a:active {
+        background: rgba(249, 115, 22, 0.14);
+      }
+
+      .orb {
+        filter: blur(48px);
+      }
+
+      .splash-inner {
+        padding: 28px 20px;
+      }
+
+      .splash-buttons {
+        grid-template-columns: 1fr;
+      }
+
+      .hero-actions .btn {
+        width: 100%;
+        min-height: 48px;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .container {
+        padding: 0 16px;
+      }
+
+      section {
+        padding: 52px 0;
+      }
+
+      .section-header {
+        margin-bottom: 32px;
+      }
+
+      .step-card,
+      .feature-card,
+      .req-box,
+      .hero-card {
+        padding: 20px;
+      }
+
+      .btn {
+        min-height: 48px;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .brand {
+        font-size: 0.92rem;
+        letter-spacing: 0.03em;
+      }
+
+      .brand-badge.large {
+        width: 76px;
+        height: 76px;
+        font-size: 2.1rem;
+        border-radius: 18px;
+      }
+
+      .splash-title {
+        font-size: 1.55rem;
+      }
+
+      .hero {
+        padding: 44px 0 40px;
+      }
+
+      .req-list li {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 4px;
+      }
+
+      .req-list strong {
+        text-align: left;
+      }
+    }
+
+    @media (max-height: 520px) and (orientation: landscape) {
+      .splash-inner {
+        padding: 20px 24px;
+      }
+
+      .splash-logo-wrap {
+        margin-bottom: 12px;
+      }
+
+      .brand-badge.large {
+        width: 60px;
+        height: 60px;
+        font-size: 1.7rem;
+      }
+
+      .splash-sub {
+        margin-bottom: 16px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html {
+        scroll-behavior: auto;
+      }
+
+      *,
+      *::before,
+      *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+
+      .reveal {
+        opacity: 1;
+        transform: none;
+      }
+    }
+  </style>
+</head>
+<body class="splash-open">
+
+  <!-- Scroll progress indicator -->
+  <div id="scrollProgress"></div>
+
+  <!-- Full-screen language splash -->
+  <div id="langSplash" role="dialog" aria-modal="true" aria-label="Language selection">
+    <div class="splash-inner">
+      <div class="splash-logo-wrap">
+        <div class="brand-badge large" aria-hidden="true">P3</div>
+      </div>
+      <div class="splash-title">PAYBACK 3 <span>UP</span></div>
+      <p class="splash-sub">Выберите язык · Choose your language</p>
+      <div class="splash-buttons">
+        <button class="lang-choice-btn" type="button" data-select-lang="ru">
+          <span>Русский</span>
+          <small>RU</small>
+        </button>
+        <button class="lang-choice-btn" type="button" data-select-lang="en">
+          <span>English</span>
+          <small>EN</small>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Header -->
+  <header>
+    <div class="container nav">
+      <a href="#" class="brand">
+        <span class="brand-badge" aria-hidden="true">P3</span>
+        <span class="brand-text">PAYBACK 3 <span>UP</span></span>
+      </a>
+
+      <div class="nav-right">
+        <nav class="nav-links" id="navLinks">
+          <a href="#guide" data-i18n="navGuide">Как запустить</a>
+          <a href="#features" data-i18n="navFeatures">Возможности</a>
+          <a href="#requirements" data-i18n="navReq">Требования</a>
+          <a href="#faq" data-i18n="navFaq">FAQ</a>
+          <a href="https://github.com/Ricky182771/payback3-up" target="_blank" rel="noopener noreferrer">GitHub</a>
+        </nav>
+
+        <div class="lang-switcher" aria-label="Switch language">
+          <button type="button" data-lang-btn="ru" class="active">RU</button>
+          <button type="button" data-lang-btn="en">EN</button>
+        </div>
+
+        <button class="mobile-toggle" id="menuBtn" type="button" aria-label="Menu" aria-expanded="false">☰</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- Hero -->
+    <section class="hero">
+      <div class="hero-bg" aria-hidden="true">
+        <div class="hero-grid-lines"></div>
+        <div class="orb orb-1"></div>
+        <div class="orb orb-2"></div>
+        <div class="scanline"></div>
+      </div>
+
+      <div class="container hero-grid">
+        <div class="reveal visible">
+          <div class="pill">
+            <span class="pulse-dot"></span>
+            <span data-i18n="heroPill">Лаунчер Payback 3 UP v0.8.4 для Windows</span>
+          </div>
+          <h1 data-i18n-html="heroTitle">Играй в <span class="highlight">Payback 3</span> прямо сейчас</h1>
+          <p data-i18n-html="heroDesc">
+            Запусти экшн на ПК с помощью лаунчера <strong>Payback 3 UP (v0.8.4)</strong> и файла игры
+            <code>payback-3-3-0-6.xapk</code>. Скачай оба файла и начинай игру в пару кликов.
+          </p>
+          <div class="hero-actions">
+            <a class="btn btn-primary" href="https://github.com/Ricky182771/payback3-up/releases/download/v0.8.4/Payback3UP-0.8.4-1-windows.zip" target="_blank" rel="noopener noreferrer" data-i18n="btnDownloadLauncher">
+              ⬇ Скачать Payback 3 UP (Windows)
+            </a>
+            <a class="btn btn-secondary" href="https://dw.uptodown.net/dwn/sTkt9nm2pl1dwsWyQZyMtQ1lS199bxId3YxHvS2WO76MgK-ne1vtAKTEhpshg9JkIRdWIXDwlv9W53OfLh_G2AzzHMsd_ykAt6i2i2w1hYgez4hMb3xyQWi5XybGna34/QL0vdLmbmutkoJPr9FPnCzDbungN0B1n6ad8SB9LCUZBZiZLRNhpYMfk38S-s6kzFQVwYDXBddXQZS8p58vBramr5bfsvCDj4P8tnU-RJfM3KbUsjTMQiixL8KGJmB2N/YS5e6ITxOmO87_tozvv9qXQjB_oOEg0VwcsEhikOfdWK3qule6j21YqbLKjX5aLEqKehnRjiNgt21onG6pwKW8mXMCU6lkKJUnTW5l1TG2fUARFQCGHk6fPgzS9gVBWc/cpmv0QLItXKCi6wxw1uSGtZa031E__rJKRuHxDLIWp8=/payback-3-3-0-6.xapk" target="_blank" rel="noopener noreferrer" data-i18n="btnDownloadGame">
+              📦 Скачать игру (.xapk 3.0.6)
+            </a>
+            <a class="btn btn-outline" href="https://github.com/Ricky182771/payback3-up" target="_blank" rel="noopener noreferrer">
+              GitHub
+            </a>
+          </div>
+          <div class="hero-meta">
+            <span data-i18n="metaLauncher">✓ Версия лаунчера: v0.8.4</span>
+            <span data-i18n="metaGame">✓ Версия игры: 3.0.6 (.xapk)</span>
+            <span data-i18n="metaOs">✓ Windows 10/11 (64-bit)</span>
+          </div>
+        </div>
+
+        <aside class="hero-card reveal scale-in delay-1 visible" aria-label="Quick start">
+          <div class="hero-card-title">
+            <span data-i18n="quickTitle">Быстрый запуск за 3 шага</span>
+            <span>⚡</span>
+          </div>
+          <div class="mini-step">
+            <div class="step-num">1</div>
+            <div>
+              <h4 data-i18n="qStep1Title">Скачай лаунчер</h4>
+              <p data-i18n-html="qStep1Desc">Загрузи <code>Payback3UP-0.8.4-1-windows.zip</code> и распакуй архив.</p>
+            </div>
+          </div>
+          <div class="mini-step">
+            <div class="step-num">2</div>
+            <div>
+              <h4 data-i18n="qStep2Title">Скачай файл игры</h4>
+              <p data-i18n-html="qStep2Desc">Загрузи пакет <code>payback-3-3-0-6.xapk</code> по кнопке выше.</p>
+            </div>
+          </div>
+          <div class="mini-step">
+            <div class="step-num">3</div>
+            <div>
+              <h4 data-i18n="qStep3Title">Запусти Payback 3 UP</h4>
+              <p data-i18n-html="qStep3Desc">Укажи скачанный <code>.xapk</code> в лаунчере и начинай играть.</p>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- Marquee -->
+    <div class="marquee" aria-hidden="true">
+      <div class="marquee-track">
+        <span>PAYBACK 3 UP • WINDOWS v0.8.4 • OPEN SOURCE • 60 FPS • XAPK 3.0.6 •</span>
+        <span>PAYBACK 3 UP • WINDOWS v0.8.4 • OPEN SOURCE • 60 FPS • XAPK 3.0.6 •</span>
+        <span>PAYBACK 3 UP • WINDOWS v0.8.4 • OPEN SOURCE • 60 FPS • XAPK 3.0.6 •</span>
+        <span>PAYBACK 3 UP • WINDOWS v0.8.4 • OPEN SOURCE • 60 FPS • XAPK 3.0.6 •</span>
+      </div>
+    </div>
+
+    <!-- 3-step launch guide -->
+    <section id="guide" class="alt">
+      <div class="container">
+        <div class="section-header reveal">
+          <h2 data-i18n="guideTitle">Как запустить Payback 3</h2>
+          <p data-i18n="guideSub">Для игры на Windows нужны два файла: лаунчер Payback 3 UP и пакет игры в формате .xapk.</p>
+        </div>
+
+        <div class="steps-grid">
+          <article class="step-card reveal scale-in delay-1">
+            <span class="step-label" data-i18n="s1Label">Шаг 1 · Лаунчер</span>
+            <h3 data-i18n="s1Title">Payback 3 UP v0.8.4 (ZIP)</h3>
+            <p data-i18n-html="s1Desc">Скачай официальный Windows-архив из релизов GitHub и распакуй в папку без кириллицы (например, <code>C:\Games\Payback3UP</code>).</p>
+            <a class="btn btn-primary" href="https://github.com/Ricky182771/payback3-up/releases/download/v0.8.4/Payback3UP-0.8.4-1-windows.zip" target="_blank" rel="noopener noreferrer" data-i18n="s1Btn">
+              Скачать ZIP (v0.8.4)
+            </a>
+          </article>
+
+          <article class="step-card reveal scale-in delay-2">
+            <span class="step-label" data-i18n="s2Label">Шаг 2 · Игровой пакет</span>
+            <h3 data-i18n="s2Title">Payback 3 v3.0.6 (.xapk)</h3>
+            <p data-i18n-html="s2Desc">Сохрани <code>payback-3-3-0-6.xapk</code> в любую папку. Распаковывать вручную не нужно — лаунчер сделает это сам.</p>
+            <a class="btn btn-secondary" href="https://dw.uptodown.net/dwn/sTkt9nm2pl1dwsWyQZyMtQ1lS199bxId3YxHvS2WO76MgK-ne1vtAKTEhpshg9JkIRdWIXDwlv9W53OfLh_G2AzzHMsd_ykAt6i2i2w1hYgez4hMb3xyQWi5XybGna34/QL0vdLmbmutkoJPr9FPnCzDbungN0B1n6ad8SB9LCUZBZiZLRNhpYMfk38S-s6kzFQVwYDXBddXQZS8p58vBramr5bfsvCDj4P8tnU-RJfM3KbUsjTMQiixL8KGJmB2N/YS5e6ITxOmO87_tozvv9qXQjB_oOEg0VwcsEhikOfdWK3qule6j21YqbLKjX5aLEqKehnRjiNgt21onG6pwKW8mXMCU6lkKJUnTW5l1TG2fUARFQCGHk6fPgzS9gVBWc/cpmv0QLItXKCi6wxw1uSGtZa031E__rJKRuHxDLIWp8=/payback-3-3-0-6.xapk" target="_blank" rel="noopener noreferrer" data-i18n="s2Btn">
+              Скачать .xapk (3.0.6)
+            </a>
+          </article>
+
+          <article class="step-card reveal scale-in delay-3">
+            <span class="step-label" data-i18n="s3Label">Шаг 3 · Игра</span>
+            <h3 data-i18n="s3Title">Запуск и настройка</h3>
+            <p data-i18n-html="s3Desc">Открой исполняемый файл из папки лаунчера, выбери скачанный <code>payback-3-3-0-6.xapk</code> и следуй подсказкам.</p>
+            <a class="btn btn-outline" href="https://github.com/Ricky182771/payback3-up" target="_blank" rel="noopener noreferrer" data-i18n="s3Btn">
+              Открыть репозиторий
+            </a>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Features -->
+    <section id="features">
+      <div class="container">
+        <div class="section-header reveal">
+          <h2 data-i18n="featTitle">Почему Payback 3 UP</h2>
+          <p data-i18n="featSub">Сделано в духе классических аркадных боевиков — просто, быстро и без лишней возни.</p>
+        </div>
+        <div class="features-grid">
+          <article class="feature-card reveal delay-1">
+            <div class="feature-icon">🚀</div>
+            <h3 data-i18n="f1Title">Простой запуск</h3>
+            <p data-i18n-html="f1Desc">Лаунчер автоматически подготавливает и запускает пакет <code>.xapk</code> на Windows за пару кликов.</p>
+          </article>
+          <article class="feature-card reveal delay-2">
+            <div class="feature-icon">🎮</div>
+            <h3 data-i18n="f2Title">Удобный геймплей</h3>
+            <p data-i18n="f2Desc">Играй на большом экране ПК с комфортным управлением и плавной работой в экшн-сценах.</p>
+          </article>
+          <article class="feature-card reveal delay-3">
+            <div class="feature-icon">🔓</div>
+            <h3 data-i18n="f3Title">Открытый код</h3>
+            <p data-i18n="f3Desc">Исходный код и релизы Payback 3 UP открыты на GitHub — проект прозрачен и регулярно обновляется.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- System Requirements -->
+    <section id="requirements" class="alt">
+      <div class="container">
+        <div class="section-header reveal">
+          <h2 data-i18n="reqTitle">Системные требования</h2>
+          <p data-i18n="reqSub">Ориентировочные параметры для комфортного запуска лаунчера и игры на Windows.</p>
+        </div>
+        <div class="req-grid">
+          <div class="req-box reveal scale-in delay-1">
+            <h3 data-i18n="reqMin">Минимальные</h3>
+            <ul class="req-list">
+              <li><span data-i18n="reqOs">ОС</span><strong>Windows 10 (64-bit)</strong></li>
+              <li><span data-i18n="reqCpu">Процессор</span><strong data-i18n="reqCpuMin">4 ядра, 2.4 ГГц</strong></li>
+              <li><span data-i18n="reqRam">ОЗУ</span><strong data-i18n="reqRamMin">8 ГБ</strong></li>
+              <li><span data-i18n="reqDisk">Свободное место</span><strong data-i18n="reqDiskMin">~4 ГБ</strong></li>
+            </ul>
+          </div>
+          <div class="req-box reveal scale-in delay-2">
+            <h3 data-i18n="reqRec">Рекомендуемые</h3>
+            <ul class="req-list">
+              <li><span data-i18n="reqOs2">ОС</span><strong>Windows 11 (64-bit)</strong></li>
+              <li><span data-i18n="reqCpu2">Процессор</span><strong data-i18n="reqCpuRec">6+ ядер, 3.2 ГГц</strong></li>
+              <li><span data-i18n="reqRam2">ОЗУ</span><strong data-i18n="reqRamRec">16 ГБ</strong></li>
+              <li><span data-i18n="reqGpu">Видеокарта</span><strong data-i18n="reqGpuRec">Поддержка OpenGL / Vulkan</strong></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- FAQ -->
+    <section id="faq">
+      <div class="container">
+        <div class="section-header reveal">
+          <h2 data-i18n="faqTitle">Частые вопросы</h2>
+          <p data-i18n="faqSub">Короткие ответы по установке и запуску Payback 3 через Payback 3 UP.</p>
+        </div>
+        <div class="faq-list reveal">
+          <details open>
+            <summary data-i18n="q1">Нужно ли распаковывать файл .xapk вручную?</summary>
+            <p data-i18n-html="a1">Нет. Просто скачай <code>payback-3-3-0-6.xapk</code> целиком и выбери его внутри лаунчера Payback 3 UP.</p>
+          </details>
+          <details>
+            <summary data-i18n="q2">Куда лучше распаковать архив Payback3UP-0.8.4-1-windows.zip?</summary>
+            <p data-i18n-html="a2">В любую папку с латинскими буквами в пути, например <code>C:\Games\Payback3UP</code>, чтобы избежать ошибок доступа.</p>
+          </details>
+          <details>
+            <summary data-i18n="q3">Где следить за новыми версиями Payback 3 UP?</summary>
+            <p data-i18n-html="a3">Все обновления, патчи и исходный код публикуются в репозитории <a href="https://github.com/Ricky182771/payback3-up" target="_blank" rel="noopener noreferrer" style="color: var(--accent-2); font-weight: 700;">Ricky182771/payback3-up на GitHub</a>.</p>
+          </details>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container">
+      <p data-i18n-html="footerText">
+        Промо-страница проекта <a href="https://github.com/Ricky182771/payback3-up" target="_blank" rel="noopener noreferrer">Payback 3 UP (GitHub)</a>.
+        Оформление в стиле моушен-дизайна.
+      </p>
+    </div>
+  </footer>
+
+  <script>
+    const i18n = {
+      ru: {
+        navGuide: "Как запустить",
+        navFeatures: "Возможности",
+        navReq: "Требования",
+        navFaq: "FAQ",
+        heroPill: "Лаунчер Payback 3 UP v0.8.4 для Windows",
+        heroTitle: 'Играй в <span class="highlight">Payback 3</span> прямо сейчас',
+        heroDesc: 'Запусти экшн на ПК с помощью лаунчера <strong>Payback 3 UP (v0.8.4)</strong> и файла игры <code>payback-3-3-0-6.xapk</code>. Скачай оба файла и начинай игру в пару кликов.',
+        btnDownloadLauncher: "⬇ Скачать Payback 3 UP (Windows)",
+        btnDownloadGame: "📦 Скачать игру (.xapk 3.0.6)",
+        metaLauncher: "✓ Версия лаунчера: v0.8.4",
+        metaGame: "✓ Версия игры: 3.0.6 (.xapk)",
+        metaOs: "✓ Windows 10/11 (64-bit)",
+        quickTitle: "Быстрый запуск за 3 шага",
+        qStep1Title: "Скачай лаунчер",
+        qStep1Desc: "Загрузи <code>Payback3UP-0.8.4-1-windows.zip</code> и распакуй архив.",
+        qStep2Title: "Скачай файл игры",
+        qStep2Desc: "Загрузи пакет <code>payback-3-3-0-6.xapk</code> по кнопке выше.",
+        qStep3Title: "Запусти Payback 3 UP",
+        qStep3Desc: "Укажи скачанный <code>.xapk</code> в лаунчере и начинай играть.",
+        guideTitle: "Как запустить Payback 3",
+        guideSub: "Для игры на Windows нужны два файла: лаунчер Payback 3 UP и пакет игры в формате .xapk.",
+        s1Label: "Шаг 1 · Лаунчер",
+        s1Title: "Payback 3 UP v0.8.4 (ZIP)",
+        s1Desc: "Скачай официальный Windows-архив из релизов GitHub и распакуй в папку без кириллицы (например, <code>C:\\Games\\Payback3UP</code>).",
+        s1Btn: "Скачать ZIP (v0.8.4)",
+        s2Label: "Шаг 2 · Игровой пакет",
+        s2Title: "Payback 3 v3.0.6 (.xapk)",
+        s2Desc: "Сохрани <code>payback-3-3-0-6.xapk</code> в любую папку. Распаковывать вручную не нужно — лаунчер сделает это сам.",
+        s2Btn: "Скачать .xapk (3.0.6)",
+        s3Label: "Шаг 3 · Игра",
+        s3Title: "Запуск и настройка",
+        s3Desc: "Открой исполняемый файл из папки лаунчера, выбери скачанный <code>payback-3-3-0-6.xapk</code> и следуй подсказкам.",
+        s3Btn: "Открыть репозиторий",
+        featTitle: "Почему Payback 3 UP",
+        featSub: "Сделано в духе классических аркадных боевиков — просто, быстро и без лишней возни.",
+        f1Title: "Простой запуск",
+        f1Desc: "Лаунчер автоматически подготавливает и запускает пакет <code>.xapk</code> на Windows за пару кликов.",
+        f2Title: "Удобный геймплей",
+        f2Desc: "Играй на большом экране ПК с комфортным управлением и плавной работой в экшн-сценах.",
+        f3Title: "Открытый код",
+        f3Desc: "Исходный код и релизы Payback 3 UP открыты на GitHub — проект прозрачен и регулярно обновляется.",
+        reqTitle: "Системные требования",
+        reqSub: "Ориентировочные параметры для комфортного запуска лаунчера и игры на Windows.",
+        reqMin: "Минимальные",
+        reqRec: "Рекомендуемые",
+        reqOs: "ОС",
+        reqOs2: "ОС",
+        reqCpu: "Процессор",
+        reqCpu2: "Процессор",
+        reqCpuMin: "4 ядра, 2.4 ГГц",
+        reqCpuRec: "6+ ядер, 3.2 ГГц",
+        reqRam: "ОЗУ",
+        reqRam2: "ОЗУ",
+        reqRamMin: "8 ГБ",
+        reqRamRec: "16 ГБ",
+        reqDisk: "Свободное место",
+        reqDiskMin: "~4 ГБ",
+        reqGpu: "Видеокарта",
+        reqGpuRec: "Поддержка OpenGL / Vulkan",
+        faqTitle: "Частые вопросы",
+        faqSub: "Короткие ответы по установке и запуску Payback 3 через Payback 3 UP.",
+        q1: "Нужно ли распаковывать файл .xapk вручную?",
+        a1: "Нет. Просто скачай <code>payback-3-3-0-6.xapk</code> целиком и выбери его внутри лаунчера Payback 3 UP.",
+        q2: "Куда лучше распаковать архив Payback3UP-0.8.4-1-windows.zip?",
+        a2: "В любую папку с латинскими буквами в пути, например <code>C:\\Games\\Payback3UP</code>, чтобы избежать ошибок доступа.",
+        q3: "Где следить за новыми версиями Payback 3 UP?",
+        a3: 'Все обновления, патчи и исходный код публикуются в репозитории <a href="https://github.com/Ricky182771/payback3-up" target="_blank" rel="noopener noreferrer" style="color: var(--accent-2); font-weight: 700;">Ricky182771/payback3-up на GitHub</a>.',
+        footerText: 'Промо-страница проекта <a href="https://github.com/Ricky182771/payback3-up" target="_blank" rel="noopener noreferrer">Payback 3 UP (GitHub)</a>. Оформление в стиле моушен-дизайна.'
+      },
+      en: {
+        navGuide: "How to Run",
+        navFeatures: "Features",
+        navReq: "Requirements",
+        navFaq: "FAQ",
+        heroPill: "Payback 3 UP Launcher v0.8.4 for Windows",
+        heroTitle: 'Play <span class="highlight">Payback 3</span> right now',
+        heroDesc: 'Launch the action game on PC using <strong>Payback 3 UP (v0.8.4)</strong> and the game package <code>payback-3-3-0-6.xapk</code>. Download both files and jump in within seconds.',
+        btnDownloadLauncher: "⬇ Download Payback 3 UP (Windows)",
+        btnDownloadGame: "📦 Download Game (.xapk 3.0.6)",
+        metaLauncher: "✓ Launcher version: v0.8.4",
+        metaGame: "✓ Game version: 3.0.6 (.xapk)",
+        metaOs: "✓ Windows 10/11 (64-bit)",
+        quickTitle: "Quick Start in 3 Steps",
+        qStep1Title: "Download Launcher",
+        qStep1Desc: "Grab <code>Payback3UP-0.8.4-1-windows.zip</code> and extract the archive.",
+        qStep2Title: "Download Game File",
+        qStep2Desc: "Get <code>payback-3-3-0-6.xapk</code> using the button above.",
+        qStep3Title: "Launch Payback 3 UP",
+        qStep3Desc: "Select the <code>.xapk</code> inside the launcher and start playing.",
+        guideTitle: "How to Run Payback 3",
+        guideSub: "You only need two files on Windows: the Payback 3 UP launcher and the .xapk game package.",
+        s1Label: "Step 1 · Launcher",
+        s1Title: "Payback 3 UP v0.8.4 (ZIP)",
+        s1Desc: "Download the official Windows archive from GitHub Releases and extract it to a simple path (e.g., <code>C:\\Games\\Payback3UP</code>).",
+        s1Btn: "Download ZIP (v0.8.4)",
+        s2Label: "Step 2 · Game Package",
+        s2Title: "Payback 3 v3.0.6 (.xapk)",
+        s2Desc: "Save <code>payback-3-3-0-6.xapk</code> to any folder. No need to extract it manually — the launcher handles it automatically.",
+        s2Btn: "Download .xapk (3.0.6)",
+        s3Label: "Step 3 · Play",
+        s3Title: "Launch & Enjoy",
+        s3Desc: "Open the launcher executable, pick your downloaded <code>payback-3-3-0-6.xapk</code> file and follow the on-screen prompts.",
+        s3Btn: "Open GitHub Repo",
+        featTitle: "Why Payback 3 UP",
+        featSub: "Built for classic arcade action fans — fast, simple, and hassle-free.",
+        f1Title: "Easy Launch",
+        f1Desc: "The launcher prepares and runs the <code>.xapk</code> package on Windows in just a couple of clicks.",
+        f2Title: "Smooth Gameplay",
+        f2Desc: "Play on your PC monitor with comfortable controls and smooth action performance.",
+        f3Title: "Open Source",
+        f3Desc: "Source code and releases are open on GitHub — transparent and actively updated.",
+        reqTitle: "System Requirements",
+        reqSub: "Recommended specs for running the launcher and game smoothly on Windows.",
+        reqMin: "Minimum",
+        reqRec: "Recommended",
+        reqOs: "OS",
+        reqOs2: "OS",
+        reqCpu: "CPU",
+        reqCpu2: "CPU",
+        reqCpuMin: "4 cores, 2.4 GHz",
+        reqCpuRec: "6+ cores, 3.2 GHz",
+        reqRam: "RAM",
+        reqRam2: "RAM",
+        reqRamMin: "8 GB",
+        reqRamRec: "16 GB",
+        reqDisk: "Storage",
+        reqDiskMin: "~4 GB",
+        reqGpu: "GPU",
+        reqGpuRec: "OpenGL / Vulkan support",
+        faqTitle: "Frequently Asked Questions",
+        faqSub: "Quick answers about installing and launching Payback 3 with Payback 3 UP.",
+        q1: "Do I need to extract the .xapk file manually?",
+        a1: "No. Just download <code>payback-3-3-0-6.xapk</code> as-is and select it inside the Payback 3 UP launcher.",
+        q2: "Where should I extract Payback3UP-0.8.4-1-windows.zip?",
+        a2: "Extract it to a folder without special characters, such as <code>C:\\Games\\Payback3UP</code>, to avoid path issues.",
+        q3: "Where can I follow new Payback 3 UP releases?",
+        a3: 'All updates, patches, and source code are published at <a href="https://github.com/Ricky182771/payback3-up" target="_blank" rel="noopener noreferrer" style="color: var(--accent-2); font-weight: 700;">Ricky182771/payback3-up on GitHub</a>.',
+        footerText: 'Promo page for <a href="https://github.com/Ricky182771/payback3-up" target="_blank" rel="noopener noreferrer">Payback 3 UP (GitHub)</a>. Styled with motion design.'
+      }
+    };
+
+    function applyLanguage(lang) {
+      const dict = i18n[lang] || i18n.ru;
+      document.documentElement.lang = lang;
+
+      document.querySelectorAll("[data-i18n]").forEach((el) => {
+        const key = el.getAttribute("data-i18n");
+        if (dict[key] !== undefined) el.textContent = dict[key];
+      });
+
+      document.querySelectorAll("[data-i18n-html]").forEach((el) => {
+        const key = el.getAttribute("data-i18n-html");
+        if (dict[key] !== undefined) el.innerHTML = dict[key];
+      });
+
+      document.querySelectorAll("[data-lang-btn]").forEach((btn) => {
+        btn.classList.toggle("active", btn.getAttribute("data-lang-btn") === lang);
+      });
+    }
+
+    // Language splash screen
+    const splash = document.getElementById("langSplash");
+    document.querySelectorAll("[data-select-lang]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const lang = btn.getAttribute("data-select-lang");
+        applyLanguage(lang);
+        splash.classList.add("hidden");
+        document.body.classList.remove("splash-open");
+      });
+    });
+
+    // Header language switcher
+    document.querySelectorAll("[data-lang-btn]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        applyLanguage(btn.getAttribute("data-lang-btn"));
+      });
+    });
+
+    // Mobile menu
+    const menuBtn = document.getElementById("menuBtn");
+    const navLinks = document.getElementById("navLinks");
+    const closeMenu = () => {
+      navLinks.classList.remove("open");
+      menuBtn.setAttribute("aria-expanded", "false");
+    };
+
+    menuBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      const isOpen = navLinks.classList.toggle("open");
+      menuBtn.setAttribute("aria-expanded", String(isOpen));
+    });
+
+    navLinks.querySelectorAll("a").forEach((link) => {
+      link.addEventListener("click", closeMenu);
+    });
+
+    document.addEventListener("click", (e) => {
+      if (navLinks.classList.contains("open") && !navLinks.contains(e.target) && !menuBtn.contains(e.target)) {
+        closeMenu();
+      }
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && navLinks.classList.contains("open")) {
+        closeMenu();
+      }
+    });
+
+    window.addEventListener("resize", () => {
+      if (window.innerWidth > 720 && navLinks.classList.contains("open")) {
+        closeMenu();
+      }
+    });
+
+    // Scroll progress bar
+    const scrollProgress = document.getElementById("scrollProgress");
+    window.addEventListener("scroll", () => {
+      const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+      const pct = docHeight > 0 ? (window.scrollY / docHeight) * 100 : 0;
+      scrollProgress.style.width = pct + "%";
+    }, { passive: true });
+
+    // Scroll reveal animations
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add("visible");
+          observer.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.12 });
+
+    document.querySelectorAll(".reveal").forEach((el) => observer.observe(el));
+  </script>
+</body>
+</html>
